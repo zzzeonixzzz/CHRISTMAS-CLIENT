@@ -98,8 +98,19 @@ public final class ChristmasHud {
                     || VisualFeatures.enabled("clock") || VisualFeatures.enabled("fps")
                     || VisualFeatures.enabled("ping") || VisualFeatures.enabled("combat_status")
                     || VisualFeatures.enabled("potion_effects") || VisualFeatures.enabled("countdown")) {
-                g.fill(7, 7, boxWidth, h - 7, VisualFeatures.enabled("transparent_panels") ? 0x55171722 : PANEL);
-                g.fill(7, 7, 9, h - 7, accent);
+                int infoLines = 0;
+                if (VisualFeatures.enabled("winter_hud")) infoLines++;
+                if (VisualFeatures.enabled("coordinates")) infoLines++;
+                if (VisualFeatures.enabled("biome")) infoLines++;
+                if (VisualFeatures.enabled("clock")) infoLines++;
+                if (VisualFeatures.enabled("fps")) infoLines++;
+                if (VisualFeatures.enabled("combat_status")) infoLines++;
+                if (VisualFeatures.enabled("potion_effects")) infoLines++;
+                if (VisualFeatures.enabled("ping")) infoLines++;
+                if (VisualFeatures.enabled("countdown")) infoLines++;
+                int panelBottom = Math.min(h - 7, 7 + 10 + infoLines * 11);
+                g.fill(7, 7, boxWidth, panelBottom, VisualFeatures.enabled("transparent_panels") ? 0x55171722 : PANEL);
+                g.fill(7, 7, 9, panelBottom, accent);
             }
             if (VisualFeatures.enabled("winter_hud")) {
                 g.text(mc.font, "CHRISTMAS CLIENT", 15, 12, accent);

@@ -3,6 +3,11 @@ package ru.christmasclient.client;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Properties;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
 
 /** Состояние функций клиента, сгруппированных по разделам. */
 public final class VisualFeatures {
@@ -59,6 +64,7 @@ public final class VisualFeatures {
         add("effect_teleport", "Облако телепорта", "Портальные частицы вокруг игроков.", "Эффекты игроков");
         add("effect_stars", "Падающие звёзды", "Звёздные частицы над игроками.", "Эффекты игроков");
         add("effect_falling", "Падающий след", "Светящиеся частицы за игроками.", "Эффекты игроков");
+        loadSettings();
     }
 
     private static void add(String id, String name, String description, String category) {
@@ -82,12 +88,47 @@ public final class VisualFeatures {
         return feature != null && feature.enabled();
     }
 
+    private static Path settingsPath() {
+        return FabricLoader.getInstance().getConfigDir().resolve("christmas-client.properties");
+    }
+
+    private static void loadSettings() {
+        Properties properties = new Properties();
+        Path path = settingsPath();
+        if (!Files.isRegularFile(path)) return;
+        try (var input = Files.newInputStream(path)) {
+            properties.load(input);
+            for (int i = 0; i < FEATURES.size(); i++) {
+                Feature feature = FEATURES.get(i);
+                boolean enabled = Boolean.parseBoolean(properties.getProperty(feature.id(), "false"));
+                FEATURES.set(i, new Feature(feature.id(), feature.name(), feature.description(), feature.category(), enabled));
+            }
+        } catch (IOException exception) {
+            ChristmasClient.LOGGER.warn("Не удалось загрузить настройки CHRISTMAS CLIENT", exception);
+        }
+    }
+
+    private static void saveSettings() {
+        Properties properties = new Properties();
+        for (Feature feature : FEATURES) properties.setProperty(feature.id(), Boolean.toString(feature.enabled()));
+        Path path = settingsPath();
+        try {
+            Files.createDirectories(path.getParent());
+            try (var output = Files.newOutputStream(path)) {
+                properties.store(output, "CHRISTMAS CLIENT settings");
+            }
+        } catch (IOException exception) {
+            ChristmasClient.LOGGER.warn("Не удалось сохранить настройки CHRISTMAS CLIENT", exception);
+        }
+    }
+
     public static boolean toggle(String id) {
         for (int i = 0; i < FEATURES.size(); i++) {
             Feature feature = FEATURES.get(i);
             if (feature.id().equals(id)) {
                 boolean next = !feature.enabled();
                 FEATURES.set(i, new Feature(feature.id(), feature.name(), feature.description(), feature.category(), next));
+                saveSettings();
                 return next;
             }
         }

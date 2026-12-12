@@ -36,7 +36,7 @@ public final class ChristmasScreen extends Screen {
         int panelWidth = Math.min(520, this.width - 24);
         int left = (this.width - panelWidth) / 2;
         int tabGap = 5;
-        int tabWidth = (panelWidth - 32 - tabGap * 3) / 4;
+        int tabWidth = (panelWidth - 32 - tabGap * (CATEGORIES.length - 1)) / CATEGORIES.length;
         int tabY = 72;
 
         for (int i = 0; i < CATEGORIES.length; i++) {

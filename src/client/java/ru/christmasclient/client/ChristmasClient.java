@@ -18,6 +18,7 @@ public final class ChristmasClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         VisualFeatures.registerDefaults();
+        ChristmasHud.register();
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")

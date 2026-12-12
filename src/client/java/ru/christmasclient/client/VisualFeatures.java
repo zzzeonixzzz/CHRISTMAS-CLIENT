@@ -4,10 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Реестр визуальных функций. Пока хранит настройки; отрисовка каждой функции
- * подключается отдельным этапом после проверки API Minecraft 26.2.
- */
+/** Хранит состояние визуальных переключателей клиента. */
 public final class VisualFeatures {
     public record Feature(String id, String name, String description, boolean enabled) {}
 
@@ -45,5 +42,20 @@ public final class VisualFeatures {
 
     public static List<Feature> all() {
         return Collections.unmodifiableList(FEATURES);
+    }
+
+    public static Feature find(String id) {
+        return FEATURES.stream().filter(feature -> feature.id().equals(id)).findFirst().orElse(null);
+    }
+
+    public static boolean toggle(String id) {
+        for (int i = 0; i < FEATURES.size(); i++) {
+            Feature feature = FEATURES.get(i);
+            if (feature.id().equals(id)) {
+                FEATURES.set(i, new Feature(feature.id(), feature.name(), feature.description(), !feature.enabled()));
+                return !feature.enabled();
+            }
+        }
+        return false;
     }
 }

@@ -32,47 +32,73 @@ public final class ChristmasHud {
         int accent = VisualFeatures.enabled("winter_theme") ? ICE : PURPLE;
         boolean minimal = VisualFeatures.enabled("minimal_hud");
 
+        // Все эффекты ниже рисуются поверх игрового кадра; координаты анимируются от времени.
         if (VisualFeatures.enabled("snowfall") || VisualFeatures.enabled("snow_particles")) {
-            int count = VisualFeatures.enabled("snow_particles") ? 46 : 24;
+            int count = VisualFeatures.enabled("snow_particles") ? 84 : 48;
             for (int i = 0; i < count; i++) {
-                int x = Math.floorMod((int)(i * 97L + now / (i % 4 + 3)), Math.max(1, w));
-                int y = Math.floorMod((int)(i * 53L + now / (i % 5 + 2)), Math.max(1, h));
-                int size = i % 9 == 0 ? 2 : 1;
-                g.fill(x, y, x + size, y + size, 0xBFEAF7FF);
+                int speed = 2 + i % 5;
+                int x = Math.floorMod((int)(i * 97L + now / (speed + 1)), Math.max(1, w));
+                int y = Math.floorMod((int)(i * 53L + now / speed), Math.max(1, h));
+                int size = i % 7 == 0 ? 3 : (i % 3 == 0 ? 2 : 1);
+                int color = i % 4 == 0 ? 0xFFE7F8FF : 0xBFEAF7FF;
+                g.fill(x, y, x + size, y + size, color);
+                if (size == 3) g.fill(x + 1, y - 2, x + 2, y + 5, 0x99EAF8FF);
             }
         }
 
         if (VisualFeatures.enabled("aurora")) {
-            int wave = (int)(Math.sin(now / 850.0) * 5);
-            g.fill(0, 0, w, 2, 0x5538D6B0);
-            g.fill(0, 3 + wave, w, 5 + wave, 0x443F9DDA);
-            g.fill(0, 7 - wave, w, 8 - wave, 0x3338D6B0);
+            // Несколько широких полупрозрачных волн вместо почти невидимых полос у края.
+            for (int band = 0; band < 3; band++) {
+                int baseY = 26 + band * 13;
+                for (int segment = 0; segment < 32; segment++) {
+                    int x1 = segment * w / 32;
+                    int x2 = (segment + 1) * w / 32 + 1;
+                    int wave = (int)(Math.sin(now / 1050.0 + segment * 0.34 + band) * (8 + band * 3));
+                    int y = baseY + wave;
+                    int alpha = 28 + (int)(Math.abs(Math.sin(now / 900.0 + segment * 0.2)) * 30);
+                    int rgb = band == 1 ? 0x003F9DDA : 0x0038D6B0;
+                    g.fill(x1, y, x2, y + 3, (alpha << 24) | rgb);
+                }
+            }
         }
 
         if (VisualFeatures.enabled("holiday_lights")) {
-            for (int i = 0; i < 18; i++) {
-                int x = i * w / 18 + 5;
+            g.fill(0, 17, w, 19, 0xCC252333);
+            for (int i = 0; i < 22; i++) {
+                int x = (i + 1) * w / 23;
                 int color = switch (i % 4) {
                     case 0 -> 0xFFFF6464;
                     case 1 -> 0xFF70E89A;
                     case 2 -> 0xFFFFD66E;
                     default -> 0xFF8DCBFF;
                 };
-                int glow = (int)(Math.sin(now / 180.0 + i) * 2);
-                g.fill(x, 10, x + 4, 14 + glow, color);
+                int pulse = (int)(Math.sin(now / 210.0 + i * 0.8) * 2);
+                g.fill(x - 3, 18, x + 4, 28 + pulse, 0x33444444);
+                g.fill(x - 1, 19, x + 2, 23 + pulse, color);
+                g.fill(x, 20, x + 1, 22 + pulse, 0xFFFFFFFF);
             }
         }
 
         if (VisualFeatures.enabled("snow_frame")) {
-            g.fill(0, 0, w, 2, 0xDDEAF7FF);
-            g.fill(0, h - 2, w, h, 0xDDEAF7FF);
-            g.fill(0, 0, 2, h, 0xDDEAF7FF);
-            g.fill(w - 2, 0, w, h, 0xDDEAF7FF);
+            int edge = 0x99EAF8FF;
+            g.fill(0, 0, w, 1, edge);
+            g.fill(0, h - 1, w, h, edge);
+            g.fill(0, 0, 1, h, edge);
+            g.fill(w - 1, 0, w, h, edge);
+            for (int i = 0; i < 8; i++) {
+                int d = i * 3;
+                g.fill(d, d, d + 2, d + 2, 0xFFEAF8FF);
+                g.fill(w - d - 2, d, w - d, d + 2, 0xFFEAF8FF);
+                g.fill(d, h - d - 2, d + 2, h - d, 0xFFEAF8FF);
+                g.fill(w - d - 2, h - d - 2, w - d, h - d, 0xFFEAF8FF);
+            }
         }
 
         if (VisualFeatures.enabled("holiday_world")) {
-            g.fill(w / 2 - 76, 8, w / 2 + 76, 25, 0xA8172633);
-            g.centeredText(mc.font, "❄ ЗИМНИЙ РЕЖИМ ❄", w / 2, 12, ICE);
+            int pulse = (int)(Math.sin(now / 500.0) * 2);
+            g.fill(w / 2 - 94, 34 + pulse, w / 2 + 94, 58 + pulse, 0xB8172633);
+            g.fill(w / 2 - 94, 34 + pulse, w / 2 - 91, 58 + pulse, ICE);
+            g.centeredText(mc.font, "❄  ЗИМНИЙ РЕЖИМ  ❄", w / 2, 42 + pulse, ICE);
         }
 
         if (VisualFeatures.enabled("crosshair")) {

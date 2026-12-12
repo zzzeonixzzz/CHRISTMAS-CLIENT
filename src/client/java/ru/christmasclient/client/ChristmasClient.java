@@ -30,10 +30,14 @@ public final class ChristmasClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.consumeClick()) {
-                client.gui.setScreen(new ChristmasScreen(client.gui.screen()));
+                if (client.gui.screen() instanceof ChristmasScreen screen) {
+                    screen.onClose();
+                } else {
+                    client.gui.setScreen(new ChristmasScreen(client.gui.screen()));
+                }
             }
         });
 
-        LOGGER.info("CHRISTMAS CLIENT загружен. Визуальных переключателей: {}", VisualFeatures.all().size());
+        LOGGER.info("CHRISTMAS CLIENT загружен. Функций: {}", VisualFeatures.all().size());
     }
 }

@@ -5,7 +5,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.resources.Identifier;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.minecraft.Util;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -29,7 +28,7 @@ public final class ChristmasHud {
 
         int w = g.guiWidth();
         int h = g.guiHeight();
-        long now = Util.getMillis();
+        long now = System.currentTimeMillis();
         int accent = VisualFeatures.enabled("winter_theme") ? ICE : PURPLE;
         boolean minimal = VisualFeatures.enabled("minimal_hud");
 
@@ -116,17 +115,15 @@ public final class ChristmasHud {
             if (!minimal || VisualFeatures.enabled("biome")) {
                 if (VisualFeatures.enabled("biome")) {
                     String biome = mc.level.getBiome(mc.player.blockPosition()).unwrapKey()
-                            .map(key -> key.location().getPath()).orElse("неизвестно");
+                            .map(key -> key.identifier().getPath()).orElse("неизвестно");
                     g.text(mc.font, "Биом: " + biome, 15, 14 + line, 0xFFD8D4E8);
                     line += 11;
                 }
             }
             if (!minimal || VisualFeatures.enabled("clock")) {
                 if (VisualFeatures.enabled("clock")) {
-                    long ticks = Math.floorMod(mc.level.getDayTime(), 24000L);
-                    int hour = (int)((ticks / 1000 + 6) % 24);
-                    int minute = (int)(ticks % 1000 * 60 / 1000);
-                    g.text(mc.font, String.format(java.util.Locale.ROOT, "Время мира: %02d:%02d", hour, minute), 15, 14 + line, 0xFFD8D4E8);
+                    java.time.LocalTime time = java.time.LocalTime.now();
+                    g.text(mc.font, "Время: " + time.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")), 15, 14 + line, 0xFFD8D4E8);
                     line += 11;
                 }
             }

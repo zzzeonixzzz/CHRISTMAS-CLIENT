@@ -81,8 +81,6 @@ public final class ChristmasScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-
         int panelWidth = Math.min(520, this.width - 24);
         int left = (this.width - panelWidth) / 2;
         graphics.fill(left, 18, left + panelWidth, this.height - 18, PANEL);
@@ -92,6 +90,9 @@ public final class ChristmasScreen extends Screen {
         graphics.centeredText(this.font, "ЗИМНИЙ CLIENT  •  НАСТРОЙКИ И ФУНКЦИИ", this.width / 2, 48, PURPLE);
         graphics.centeredText(this.font, "Раздел: " + selectedCategory + "  •  Нажми функцию, чтобы включить или выключить",
                 this.width / 2, this.height - 58, MUTED);
+
+        // Рисуем виджеты после панели, иначе фон перекрывает кнопки.
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override

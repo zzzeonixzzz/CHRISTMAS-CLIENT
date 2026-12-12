@@ -5,10 +5,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.player.Player;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 /** Клиентские декоративные частицы возле локального и видимых сетевых игроков. */
 public final class ChristmasEffects {
     private static long ticks;
+    private static final Map<UUID, Boolean> WAS_ON_GROUND = new HashMap<>();
 
     private ChristmasEffects() {}
 
@@ -17,12 +21,21 @@ public final class ChristmasEffects {
     }
 
     private static void tick(Minecraft mc) {
-        if (mc.level == null || mc.player == null || mc.gui.screen() != null) return;
-        if (++ticks % 4 != 0) return;
+        if (mc.level == null || mc.player == null) {
+            WAS_ON_GROUND.clear();
+            return;
+        }
+        ticks++;
+        boolean drawParticles = ticks % 3 == 0 && mc.gui.screen() == null;
 
         int playerLimit = 0;
         for (Player player : mc.level.players()) {
-            if (player.isRemoved() || player.isSpectator() || player.distanceToSqr(mc.player) > 32 * 32) continue;
+            boolean onGround = player.onGround();
+            boolean wasOnGround = WAS_ON_GROUND.getOrDefault(player.getUUID(), onGround);
+            boolean justLanded = !wasOnGround && onGround;
+            WAS_ON_GROUND.put(player.getUUID(), onGround);
+            if (!drawParticles || player.isRemoved() || player.isSpectator()
+                    || player.distanceToSqr(mc.player) > 32 * 32) continue;
             if (++playerLimit > 8) break;
 
             double x = player.getX();
@@ -34,7 +47,7 @@ public final class ChristmasEffects {
             spawn(mc, player, "effect_snow_hat", ParticleTypes.SNOWFLAKE, x, y + h + 0.18, z, 0, 0.025, 0);
             if (moving) spawn(mc, player, "effect_trail", ParticleTypes.CLOUD, x, y + 0.15, z, 0, 0.015, 0);
             if (!player.onGround()) spawn(mc, player, "effect_jump", ParticleTypes.END_ROD, x, y + 0.2, z, 0, 0.035, 0);
-            if (player.onGround() && player.getDeltaMovement().y < -0.08) spawn(mc, player, "effect_landing", ParticleTypes.CLOUD, x, y + 0.08, z, 0.02, 0, 0.02);
+            if (justLanded) spawn(mc, player, "effect_landing", ParticleTypes.CLOUD, x, y + 0.08, z, 0.02, 0, 0.02);
             spawn(mc, player, "effect_aura", ParticleTypes.ENCHANT, x, y + h * 0.55, z, 0, 0.025, 0);
             spawn(mc, player, "effect_wings", ParticleTypes.SNOWFLAKE, x + 0.42, y + h * 0.65, z, 0, 0.015, 0);
             spawn(mc, player, "effect_wings", ParticleTypes.SNOWFLAKE, x - 0.42, y + h * 0.65, z, 0, 0.015, 0);
@@ -65,6 +78,7 @@ public final class ChristmasEffects {
                               double x, double y, double z, double dx, double dy, double dz) {
         if (VisualFeatures.enabled(id)) {
             mc.level.addParticle(particle, x, y, z, dx, dy, dz);
+            mc.level.addParticle(particle, x + 0.07, y + 0.035, z - 0.07, dx, dy, dz);
         }
     }
 }

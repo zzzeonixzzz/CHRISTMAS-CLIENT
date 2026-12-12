@@ -13,7 +13,7 @@ public final class ChristmasScreen extends Screen {
     private static final int PURPLE = 0xFFAA7BFF;
     private static final int PANEL = 0xF014141D;
     private static final int MUTED = 0xFFAAA6B8;
-    private static final String[] CATEGORIES = {"Игрок", "Бой", "Визуалы", "Интерфейс"};
+    private static final String[] CATEGORIES = {"Игрок", "Бой", "Визуалы", "Эффекты игроков", "Интерфейс"};
 
     private final Screen parent;
     private final List<Button> featureButtons = new ArrayList<>();
